@@ -121,7 +121,18 @@ try {
     Install-One deevnet deevnet $Version $GitHubBase 'SHA256SUMS'
   } else {
     Install-One deevnet deevnet $Version "$Base/provider/$Version" 'SHA256SUMS'
-    Install-One grafana grafana $Grafana "$Base/providers/grafana/$Grafana" "terraform-provider-grafana_${Grafana}_SHA256SUMS"
+    # grafana is only for dashboards as code. A source without it, such as a
+    # setup card's tools folder, skips it: terraform init fetches it from the
+    # registry for a configuration that asks for it. -s, not -sS: a missing
+    # file is expected here, so curl says nothing.
+    $gsums = "terraform-provider-grafana_${Grafana}_SHA256SUMS"
+    & curl.exe -fs --ssl-revoke-best-effort --cacert $CA -o (Join-Path $Tmp 'probe') "$Base/providers/grafana/$Grafana/$gsums"
+    if ($LASTEXITCODE -eq 0) {
+      Install-One grafana grafana $Grafana "$Base/providers/grafana/$Grafana" $gsums
+    } else {
+      Write-Host "skipped grafana/grafana ${Grafana}: not in $Base. Only dashboards as code use it;"
+      Write-Host '  terraform init fetches it from the registry when a configuration asks for it.'
+    }
   }
 } finally {
   Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue

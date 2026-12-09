@@ -24,10 +24,16 @@ block reads as it would for a registry provider.
 ## At a Deevnet site
 
 **On the tenant developer network, the site's download server is the fastest route.** It also
-installs the `grafana` provider, for dashboards as code.
+installs the `grafana` provider, for dashboards as code. The Deevnet Root CA comes from the Deevnet
+docs, over ordinary HTTPS.
+
+**A setup card from the operator works the same way, with nothing to download.** Its `tools/`
+folder is laid out like the download server, without the `grafana` provider; its `README.txt` says
+how to point the script at it. The script skips `grafana` when its source lacks it, and
+`terraform init` fetches it from the registry for a configuration that asks for it.
 
 ```bash
-curl -fsSLk -O https://downloads.mobile.deevnet.net/deevnet-root-ca.pem
+curl -fsSL -O https://deevnet.github.io/deevnet-docs/pki/deevnet-root-ca.pem
 openssl x509 -in deevnet-root-ca.pem -noout -fingerprint -sha256
 curl -fsSL --cacert deevnet-root-ca.pem -O https://downloads.mobile.deevnet.net/scripts/install-provider.sh
 bash install-provider.sh
@@ -36,7 +42,7 @@ bash install-provider.sh
 On Windows, in PowerShell:
 
 ```powershell
-curl.exe -fsSLk -O https://downloads.mobile.deevnet.net/deevnet-root-ca.pem
+curl.exe -fsSL -O https://deevnet.github.io/deevnet-docs/pki/deevnet-root-ca.pem
 $c = [Security.Cryptography.X509Certificates.X509Certificate2]::new("$PWD\deevnet-root-ca.pem")
 [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($c.RawData))
 curl.exe -fsSL --ssl-revoke-best-effort --cacert deevnet-root-ca.pem -O https://downloads.mobile.deevnet.net/scripts/install-provider.ps1

@@ -10,6 +10,15 @@ new resources and attributes need.
 
 ## Unreleased
 
+### Changed
+
+- `install-provider.sh` and `install-provider.ps1` skip the `grafana` provider, with a note, when
+  their local source lacks it, instead of failing: a setup card's `tools/` folder carries only the
+  deevnet provider (CHG-0116). `grafana` is only for dashboards as code, and `terraform init`
+  fetches it from the registry for a configuration that asks for it. A missing deevnet provider is
+  still an error. The install guide fetches the Deevnet Root CA from the Deevnet docs, not the site
+  with `-k`.
+
 ## 0.13.0 (2026-11-15)
 
 ### Added
