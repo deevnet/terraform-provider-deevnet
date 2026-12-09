@@ -8,7 +8,7 @@ A resource needs an API that serves it. Each release names the
 [Deevnet API](https://deevnet.github.io/deevnet-provisioning-api/docs/release-notes/) version its
 new resources and attributes need.
 
-## Unreleased
+## 0.13.1 (2026-12-09)
 
 ### Changed
 
