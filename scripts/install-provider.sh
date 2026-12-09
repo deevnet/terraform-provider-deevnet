@@ -97,7 +97,16 @@ install_one() {
 
 if [ "$SOURCE" = local ]; then
   install_one deevnet deevnet "$VERSION" "$BASE/provider/$VERSION" SHA256SUMS
-  install_one grafana grafana "$GRAFANA" "$BASE/providers/grafana/$GRAFANA" "terraform-provider-grafana_${GRAFANA}_SHA256SUMS"
+  # grafana is only for dashboards as code. A source without it, such as a
+  # setup card's tools/ folder, skips it: terraform init fetches it from the
+  # registry for a configuration that asks for it.
+  gsums="terraform-provider-grafana_${GRAFANA}_SHA256SUMS"
+  if curl -fs --cacert "$CA" -o /dev/null "$BASE/providers/grafana/$GRAFANA/$gsums"; then
+    install_one grafana grafana "$GRAFANA" "$BASE/providers/grafana/$GRAFANA" "$gsums"
+  else
+    echo "skipped grafana/grafana $GRAFANA: not in $BASE. Only dashboards as code use it;"
+    echo "  terraform init fetches it from the registry when a configuration asks for it."
+  fi
 else
   install_one deevnet deevnet "$VERSION" "$GITHUB" SHA256SUMS
 fi
